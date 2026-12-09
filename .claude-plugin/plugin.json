@@ -1,0 +1,12 @@
+{
+  "name": "jobnimbus",
+  "version": "0.2.0",
+  "description": "Unofficial JobNimbus MCP server plus setup and account-mapping skills. Read jobs, contacts, tasks, notes and activities; add notes and follow-up tasks.",
+  "author": {
+    "name": "Marcelo Barua"
+  },
+  "homepage": "https://github.com/your-github-name/jobnimbus-mcp-server",
+  "repository": "https://github.com/your-github-name/jobnimbus-mcp-server",
+  "license": "MIT",
+  "keywords": ["jobnimbus", "crm", "mcp"]
+}

@@ -1,0 +1,137 @@
+# Release workflow: pushing a tag like v0.2.0 builds, tests, publishes to PyPI
+# and creates a GitHub release.
+#
+# One-time PyPI setup (trusted publishing, no API token is stored anywhere):
+#   1. Sign in to https://pypi.org and open
+#      Your account > Publishing > Add a new pending publisher
+#      (use "Add a new publisher" on the project page once the project exists).
+#   2. Fill in:
+#        PyPI project name : jobnimbus-mcp-server
+#        Owner             : your-github-name            (replace with the GitHub user or org)
+#        Repository name   : jobnimbus-mcp-server
+#        Workflow name     : release.yml
+#        Environment name  : pypi
+#   3. In the GitHub repo, create an environment named "pypi"
+#      (Settings > Environments). Optionally require a reviewer for it.
+#
+# Before tagging, make sure the version in pyproject.toml matches the tag
+# (tag v0.2.0 requires version = "0.2.0"); the build job fails otherwise.
+#
+# Besides the package, every folder in skills/ is zipped into dist-skills/<name>.zip (the folder at the zip root,
+# which is what Claude Desktop's skill upload expects) and attached to the GitHub release. The zips are a separate
+# artifact from dist/, so they are never sent to PyPI.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Verify tag matches project version
+        run: |
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [ -z "$version" ]; then
+            echo "::error::Could not read the project version from pyproject.toml"
+            exit 1
+          fi
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match project version v${version}"
+            exit 1
+          fi
+          echo "Releasing ${GITHUB_REF_NAME} (version ${version})"
+
+      - name: Install dependencies
+        run: uv sync --frozen --all-groups
+
+      - name: Run tests
+        run: uv run pytest -q
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+      - name: Zip skills for Claude Desktop
+        run: |
+          mkdir -p dist-skills
+          for dir in skills/*/; do
+            name="$(basename "$dir")"
+            (cd skills && zip -r -q -X "../dist-skills/${name}.zip" "${name}" -x "*.DS_Store")
+          done
+          if [ -z "$(ls -A dist-skills)" ]; then
+            echo "::error::No skills found in skills/"
+            exit 1
+          fi
+          ls -l dist-skills
+
+      - name: Upload skills
+        uses: actions/upload-artifact@v4
+        with:
+          name: skills
+          path: dist-skills/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/jobnimbus-mcp-server
+    permissions:
+      id-token: write
+    steps:
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI (trusted publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: Create GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Download skills
+        uses: actions/download-artifact@v4
+        with:
+          name: skills
+          path: dist-skills/
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* dist-skills/*.zip --generate-notes --verify-tag

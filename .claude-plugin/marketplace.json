@@ -1,0 +1,17 @@
+{
+  "name": "jobnimbus-mcp-server",
+  "owner": {
+    "name": "Marcelo Barua"
+  },
+  "metadata": {
+    "description": "Unofficial JobNimbus MCP server for Claude Code, with setup and account-mapping skills."
+  },
+  "plugins": [
+    {
+      "name": "jobnimbus",
+      "source": "./",
+      "description": "Unofficial JobNimbus MCP server plus setup and account-mapping skills.",
+      "version": "0.2.0"
+    }
+  ]
+}

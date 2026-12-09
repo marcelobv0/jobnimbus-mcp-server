@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "jobnimbus": {
+      "command": "uvx",
+      "args": ["jobnimbus-mcp-server", "serve"]
+    }
+  }
+}

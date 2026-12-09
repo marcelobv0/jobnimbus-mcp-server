@@ -1,0 +1,50 @@
+<!--
+  Evaluation questions for jobnimbus-mcp (milestone M5).
+
+  Copy this file to evaluation.xml, replace every [bracket] with a real value from JobNimbus, and write the
+  answer you verified by hand. Use closed jobs and past dates so the answers don't change. Each question
+  should need more than one tool call. Then ask Claude each question in a fresh chat and compare.
+  evaluation.xml holds customer data, so it's in .gitignore.
+-->
+<evaluation>
+  <qa_pair>
+    <question>What utility account number is on job [number]?</question>
+    <answer>[account number]</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Who wrote the first note on job [number]?</question>
+    <answer>[full name]</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>How many notes were logged on job [number] during [month year]?</question>
+    <answer>[count]</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which task type was used for the task titled "[title]" on job [number]?</question>
+    <answer>[task type]</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>How many jobs belong to the contact [name], and what is the number of the most recently updated one?</question>
+    <answer>[count], [number]</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What meter number is on the job for the customer whose email is [email]?</question>
+    <answer>[meter number]</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>In the [workflow] workflow, which status comes right after [status]?</question>
+    <answer>[status]</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What is the job number of the job at [street address] in [city]?</question>
+    <answer>[number]</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>On what date did job [number] move into its current status?</question>
+    <answer>[YYYY-MM-DD]</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which file type is the attachment named "[filename]" on job [number]?</question>
+    <answer>[file type]</answer>
+  </qa_pair>
+</evaluation>
