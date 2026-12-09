@@ -28,6 +28,8 @@ dependencies = [
     "pydantic>=2.11,<3",
     "pypdf>=7.3,<8",
     "python-dotenv>=1.1,<2",
+    # Windows has no time zone database, and zoneinfo needs this package there.
+    "tzdata>=2024.1",
 ]
 
 [project.urls]
