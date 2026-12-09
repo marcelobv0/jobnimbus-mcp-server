@@ -132,6 +132,8 @@ class Settings:
     request_timeout: float = DEFAULT_TIMEOUT_SECONDS
     schema_cache_ttl: float = DEFAULT_SCHEMA_TTL_SECONDS
     log_level: str = "INFO"
+    extension: bool = False
+    """Running as a Claude Desktop extension, which has no command line to point people to."""
 
     def allows(self, kind: str) -> bool:
         """Whether the user switched on this kind of write (`notes`, `tasks`, `fields`, `status`, `files`)."""
@@ -372,6 +374,7 @@ def load_settings(
         project_dir=project_dir,
         default_workflow=_optional(env.get("JOBNIMBUS_DEFAULT_WORKFLOW")),
         run_automations=_parse_bool("JOBNIMBUS_RUN_AUTOMATIONS", env.get("JOBNIMBUS_RUN_AUTOMATIONS"), False),
+        extension=_parse_bool("JOBNIMBUS_EXTENSION", env.get("JOBNIMBUS_EXTENSION"), False),
         upload_dirs=_parse_dirs(env.get("JOBNIMBUS_UPLOAD_DIRS")),
         download_dir=Path(download_dir).expanduser().resolve() if download_dir else None,
         max_file_mb=_parse_positive_int("JOBNIMBUS_MAX_FILE_MB", env.get("JOBNIMBUS_MAX_FILE_MB"), DEFAULT_MAX_FILE_MB),

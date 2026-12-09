@@ -51,6 +51,11 @@ def load(
     )
 
 
+def config_env(folder: Path) -> dict[str, str]:
+    """Where the per-user config folder lives: `XDG_CONFIG_HOME` on macOS and Linux, `APPDATA` on Windows."""
+    return {"XDG_CONFIG_HOME": str(folder), "APPDATA": str(folder)}
+
+
 class TestApiKey:
     def test_missing_key_names_the_variable_and_the_env_file(self, tmp_path: Path) -> None:
         with pytest.raises(ConfigError) as caught:
@@ -59,7 +64,7 @@ class TestApiKey:
         assert str(tmp_path / ".env") in caught.value.message
 
     def test_missing_key_message_names_the_user_config_file_when_there_is_no_env_file(self, tmp_path: Path) -> None:
-        environ = {"XDG_CONFIG_HOME": str(tmp_path / "cfg"), "JOBNIMBUS_PROJECT_DIR": str(tmp_path / "empty")}
+        environ = {**config_env(tmp_path / "cfg"), "JOBNIMBUS_PROJECT_DIR": str(tmp_path / "empty")}
         with pytest.raises(ConfigError) as caught:
             load_settings(environ, keychain_reader=None)
         assert str(tmp_path / "cfg" / "jobnimbus-mcp" / ".env") in caught.value.message
@@ -244,6 +249,18 @@ class TestWriteKinds:
         assert settings.write_kinds == {"tasks", "files"}
 
 
+class TestExtension:
+    def test_default_is_off(self, tmp_path: Path) -> None:
+        assert load({}, tmp_path=tmp_path).extension is False
+
+    def test_the_extension_variable_turns_it_on(self, tmp_path: Path) -> None:
+        assert load({"JOBNIMBUS_EXTENSION": "true"}, tmp_path=tmp_path).extension is True
+
+    def test_invalid_value_names_the_variable(self, tmp_path: Path) -> None:
+        with pytest.raises(ConfigError, match="JOBNIMBUS_EXTENSION"):
+            load({"JOBNIMBUS_EXTENSION": "maybe"}, tmp_path=tmp_path)
+
+
 class TestRunAutomations:
     def test_default_is_off(self, tmp_path: Path) -> None:
         assert load({}, tmp_path=tmp_path).run_automations is False
@@ -383,9 +400,11 @@ class TestEnvFileLookup:
     def no_checkout(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(config, "_source_checkout_root", lambda: None)
 
+    @pytest.mark.skipif(sys.platform == "win32", reason="Windows uses APPDATA, not XDG_CONFIG_HOME")
     def test_the_user_config_file_follows_xdg_config_home(self, tmp_path: Path) -> None:
         assert user_env_file({"XDG_CONFIG_HOME": str(tmp_path)}) == tmp_path / "jobnimbus-mcp" / ".env"
 
+    @pytest.mark.skipif(sys.platform == "win32", reason="Windows uses APPDATA, not ~/.config")
     def test_the_user_config_file_defaults_to_dot_config_under_home(self, tmp_path: Path) -> None:
         assert user_env_file({"HOME": str(tmp_path)}) == tmp_path / ".config" / "jobnimbus-mcp" / ".env"
 
@@ -405,13 +424,13 @@ class TestEnvFileLookup:
     def test_an_explicit_env_file_wins_over_the_user_file(self, tmp_path: Path, no_checkout: None) -> None:
         explicit = self.env_file(tmp_path / "explicit", "explicit-key")
         self.env_file(tmp_path / "cfg" / "jobnimbus-mcp", "user-key")
-        environ = {"JOBNIMBUS_ENV_FILE": str(explicit), "XDG_CONFIG_HOME": str(tmp_path / "cfg")}
+        environ = {"JOBNIMBUS_ENV_FILE": str(explicit), **config_env(tmp_path / "cfg")}
         assert find_env_file(environ) == explicit
         assert load_settings(environ, keychain_reader=None).api_key == "explicit-key"
 
     def test_the_user_file_is_used_when_nothing_is_explicit(self, tmp_path: Path, no_checkout: None) -> None:
         user_file = self.env_file(tmp_path / "cfg" / "jobnimbus-mcp", "user-key")
-        environ = {"XDG_CONFIG_HOME": str(tmp_path / "cfg")}
+        environ = {**config_env(tmp_path / "cfg")}
         assert find_env_file(environ) == user_file
         assert load_settings(environ, keychain_reader=None).api_key == "user-key"
 
@@ -420,7 +439,7 @@ class TestEnvFileLookup:
         self.env_file(checkout, "checkout-key")
         monkeypatch.setattr(config, "_source_checkout_root", lambda: checkout)
         self.env_file(tmp_path / "cfg" / "jobnimbus-mcp", "user-key")
-        environ = {"XDG_CONFIG_HOME": str(tmp_path / "cfg")}
+        environ = {**config_env(tmp_path / "cfg")}
         assert load_settings(environ, keychain_reader=None).api_key == "user-key"
 
     def test_the_checkout_file_is_the_last_resort_for_a_source_checkout(
@@ -429,7 +448,7 @@ class TestEnvFileLookup:
         checkout = tmp_path / "checkout"
         checkout_file = self.env_file(checkout, "checkout-key")
         monkeypatch.setattr(config, "_source_checkout_root", lambda: checkout)
-        environ = {"XDG_CONFIG_HOME": str(tmp_path / "cfg")}
+        environ = {**config_env(tmp_path / "cfg")}
         assert find_env_file(environ) == checkout_file
         assert load_settings(environ, keychain_reader=None).api_key == "checkout-key"
 
@@ -437,7 +456,7 @@ class TestEnvFileLookup:
         self, tmp_path: Path, no_checkout: None
     ) -> None:
         self.env_file(tmp_path / "somewhere", "stray-key")
-        environ = {"XDG_CONFIG_HOME": str(tmp_path / "cfg"), "HOME": str(tmp_path / "home")}
+        environ = {**config_env(tmp_path / "cfg"), "HOME": str(tmp_path / "home")}
         assert find_env_file(environ) is None
         with pytest.raises(ConfigError, match="JOBNIMBUS_API_KEY"):
             load_settings(environ, keychain_reader=None)
@@ -445,7 +464,7 @@ class TestEnvFileLookup:
     def test_jobnimbus_project_dir_names_the_folder_to_look_in(self, tmp_path: Path, no_checkout: None) -> None:
         project = tmp_path / "project"
         project_file = self.env_file(project, "project-key")
-        environ = {"JOBNIMBUS_PROJECT_DIR": str(project), "XDG_CONFIG_HOME": str(tmp_path / "cfg")}
+        environ = {"JOBNIMBUS_PROJECT_DIR": str(project), **config_env(tmp_path / "cfg")}
         assert find_env_file(environ) == project_file.resolve()
 
     def test_an_explicit_env_file_that_does_not_exist_is_an_error(self, tmp_path: Path) -> None:
@@ -457,11 +476,11 @@ class TestEnvFileLookup:
 
     def test_a_blank_explicit_env_file_is_ignored(self, tmp_path: Path, no_checkout: None) -> None:
         user_file = self.env_file(tmp_path / "cfg" / "jobnimbus-mcp", "user-key")
-        assert find_env_file({"JOBNIMBUS_ENV_FILE": "  ", "XDG_CONFIG_HOME": str(tmp_path / "cfg")}) == user_file
+        assert find_env_file({"JOBNIMBUS_ENV_FILE": "  ", **config_env(tmp_path / "cfg")}) == user_file
 
     def test_real_environment_variables_win_over_the_user_file(self, tmp_path: Path, no_checkout: None) -> None:
         self.env_file(tmp_path / "cfg" / "jobnimbus-mcp", "user-key")
-        environ = {"XDG_CONFIG_HOME": str(tmp_path / "cfg"), "JOBNIMBUS_API_KEY": "environment-key"}
+        environ = {**config_env(tmp_path / "cfg"), "JOBNIMBUS_API_KEY": "environment-key"}
         assert load_settings(environ, keychain_reader=None).api_key == "environment-key"
 
     def test_the_keychain_is_the_last_stop_after_the_file(self, tmp_path: Path, no_checkout: None) -> None:
@@ -469,9 +488,7 @@ class TestEnvFileLookup:
         empty.mkdir(parents=True)
         (empty / ".env").write_text("JOBNIMBUS_TIMEZONE=America/Chicago\n", encoding="utf-8")
         (empty / ".env").chmod(0o600)
-        settings = load_settings(
-            {"XDG_CONFIG_HOME": str(tmp_path / "cfg")}, keychain_reader=lambda _service: "keychain-key"
-        )
+        settings = load_settings({**config_env(tmp_path / "cfg")}, keychain_reader=lambda _service: "keychain-key")
         assert settings.api_key == "keychain-key"
         assert settings.timezone.key == "America/Chicago"
 

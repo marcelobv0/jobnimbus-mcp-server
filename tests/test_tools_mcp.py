@@ -229,6 +229,19 @@ class TestToolRegistry:
             assert c.instructions == build_instructions("America/Chicago")
             assert "Dates are read and shown in America/Chicago." in (c.instructions or "")
 
+    async def test_an_extension_is_told_to_use_the_settings_page_instead_of_a_command(
+        self, open_client: McpFactory, make_settings: Callable[..., Settings]
+    ) -> None:
+        async with open_client(make_settings(extension=True)) as c:
+            flattened = " ".join((c.instructions or "").split())
+        assert flattened.startswith(" ".join(INSTRUCTIONS.split()))
+        assert "runs as a Claude Desktop extension" in flattened
+        assert "Settings > Extensions" in flattened
+
+    def test_only_an_extension_gets_the_settings_page_note(self) -> None:
+        assert "Claude Desktop extension" not in INSTRUCTIONS
+        assert "Claude Desktop extension" in build_instructions("America/New_York", extension=True)
+
     def test_the_default_instructions_use_new_york(self) -> None:
         assert build_instructions("America/New_York") == INSTRUCTIONS
 

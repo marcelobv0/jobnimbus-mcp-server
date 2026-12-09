@@ -33,10 +33,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/your-github-name/jobnimbus-mcp-server"
-Repository = "https://github.com/your-github-name/jobnimbus-mcp-server"
-Issues = "https://github.com/your-github-name/jobnimbus-mcp-server/issues"
-Changelog = "https://github.com/your-github-name/jobnimbus-mcp-server/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/marcelobv0/jobnimbus-mcp-server"
+Repository = "https://github.com/marcelobv0/jobnimbus-mcp-server"
+Issues = "https://github.com/marcelobv0/jobnimbus-mcp-server/issues"
+Changelog = "https://github.com/marcelobv0/jobnimbus-mcp-server/blob/main/CHANGELOG.md"
 
 [project.scripts]
 jobnimbus-mcp-server = "jobnimbus_mcp.cli:main"

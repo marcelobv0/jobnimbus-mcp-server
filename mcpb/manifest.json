@@ -1,0 +1,111 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json",
+  "manifest_version": "0.4",
+  "name": "jobnimbus-mcp-server",
+  "display_name": "JobNimbus (unofficial)",
+  "version": "0.2.0",
+  "description": "Search JobNimbus jobs, contacts, tasks and files from Claude. When you allow it, add notes, update custom fields, change statuses and upload files.",
+  "long_description": "Connects Claude to your own JobNimbus account.\n\n**Reading** is always on: jobs, contacts, tasks, notes, files (PDFs and photos are readable), field and status history, stuck jobs and counts by status.\n\n**Changing things is off until you turn it on** in *Allowed changes*. Claude shows you what it will write and waits for your yes. Changes skip JobNimbus automations and notifications, so a test note never texts or emails a customer.\n\n**Setup:** paste your JobNimbus API key (an admin creates it in JobNimbus under Settings > API) and your JobNimbus login email. The key is stored in your computer's keychain and never leaves your computer except in calls to JobNimbus.\n\n**Tip:** after installing, install the `jobnimbus-map-account` skill from the project's releases page and say \"map my JobNimbus account\". Claude then learns your stages and custom fields.\n\nUnofficial. This project is not affiliated with, endorsed by, or supported by JobNimbus.",
+  "author": {
+    "name": "Marcelo Barua",
+    "url": "https://github.com/marcelobv0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcelobv0/jobnimbus-mcp-server"
+  },
+  "homepage": "https://github.com/marcelobv0/jobnimbus-mcp-server",
+  "documentation": "https://github.com/marcelobv0/jobnimbus-mcp-server#readme",
+  "support": "https://github.com/marcelobv0/jobnimbus-mcp-server/issues",
+  "icon": "icon.png",
+  "license": "MIT",
+  "keywords": ["jobnimbus", "crm", "contractors", "field-service", "jobs", "contacts"],
+  "server": {
+    "type": "uv",
+    "entry_point": "server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--frozen", "--no-dev", "--directory", "${__dirname}", "server.py"],
+      "env": {
+        "JOBNIMBUS_EXTENSION": "true",
+        "JOBNIMBUS_API_KEY": "${user_config.api_key}",
+        "JOBNIMBUS_ACTOR_EMAIL": "${user_config.actor_email}",
+        "JOBNIMBUS_ALLOW_WRITES": "${user_config.allowed_changes}",
+        "JOBNIMBUS_TIMEZONE": "${user_config.time_zone}",
+        "JOBNIMBUS_UPLOAD_DIRS": "${user_config.upload_folder}",
+        "JOBNIMBUS_DOWNLOAD_DIR": "${user_config.download_folder}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "jobnimbus_get_account_schema", "description": "List workflows, statuses, task and file types, custom fields and users." },
+    { "name": "jobnimbus_search_jobs", "description": "Find jobs by status, number, owner, dates, custom field values or words." },
+    { "name": "jobnimbus_get_job", "description": "Show one job with its custom fields, contact, notes, tasks and files." },
+    { "name": "jobnimbus_search_contacts", "description": "Find customers by name, email or phone." },
+    { "name": "jobnimbus_get_contact", "description": "Show one contact with its custom fields and jobs." },
+    { "name": "jobnimbus_list_tasks", "description": "List tasks, soonest due first." },
+    { "name": "jobnimbus_list_activities", "description": "List notes and activity on a job." },
+    { "name": "jobnimbus_list_stale_jobs", "description": "List jobs that sat in the same status for a number of days." },
+    { "name": "jobnimbus_count_jobs_by_status", "description": "Count jobs in each status of a workflow." },
+    { "name": "jobnimbus_list_files", "description": "List the files on a job or contact." },
+    { "name": "jobnimbus_get_file", "description": "Read one file: photos are shown, PDFs and text come back as text." },
+    { "name": "jobnimbus_get_job_history", "description": "Show who changed which field or status of a job, and when." },
+    { "name": "jobnimbus_add_note", "description": "Add a note to a job. Needs the notes change allowed." },
+    { "name": "jobnimbus_create_task", "description": "Create a follow-up task on a job. Needs the tasks change allowed." },
+    { "name": "jobnimbus_update_job_fields", "description": "Set custom field values on a job. Needs the fields change allowed." },
+    { "name": "jobnimbus_update_contact_fields", "description": "Set custom field values on a contact. Needs the fields change allowed." },
+    { "name": "jobnimbus_change_job_status", "description": "Move a job to another status. Needs the status change allowed." },
+    { "name": "jobnimbus_update_task", "description": "Complete, reopen or reschedule a task. Needs the tasks change allowed." },
+    { "name": "jobnimbus_upload_file", "description": "Upload a file from your upload folder. Needs the files change allowed." }
+  ],
+  "tools_generated": false,
+  "user_config": {
+    "api_key": {
+      "type": "string",
+      "title": "JobNimbus API key",
+      "description": "Create it in JobNimbus under Settings > API. It is stored in your computer's keychain.",
+      "sensitive": true,
+      "required": true
+    },
+    "actor_email": {
+      "type": "string",
+      "title": "Your JobNimbus email",
+      "description": "The email you log in to JobNimbus with. Notes and tasks Claude creates show you as the author.",
+      "required": true
+    },
+    "allowed_changes": {
+      "type": "string",
+      "title": "Allowed changes",
+      "description": "What Claude may change in JobNimbus. Type none to keep it read-only. Otherwise list any of notes, tasks, fields, status, files (separated by commas), or type all. Reading is always allowed.",
+      "default": "none",
+      "required": true
+    },
+    "time_zone": {
+      "type": "string",
+      "title": "Time zone",
+      "description": "Your business's time zone, for example America/Chicago. Dates are read and shown in it.",
+      "default": "America/New_York",
+      "required": true
+    },
+    "upload_folder": {
+      "type": "directory",
+      "title": "Upload folder",
+      "description": "Claude can upload files to JobNimbus only from this folder. It is created when you allow file uploads. To upload a file, put it in this folder and tell Claude its name.",
+      "default": "${DOCUMENTS}/jobnimbus-uploads",
+      "required": true
+    },
+    "download_folder": {
+      "type": "directory",
+      "title": "Download folder",
+      "description": "Where Claude saves files it downloads from JobNimbus.",
+      "default": "${DOWNLOADS}/jobnimbus",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "python": ">=3.11"
+    }
+  }
+}

@@ -23,7 +23,9 @@ First open-source release. Version 0.1.0 was built for one company. Version 0.2.
 - New commands: `set-key` (stores the API key in the macOS Keychain, or in the user config file on other systems), `configure` (changes the settings file the server reads, creating the user config file if there is none; `--show` prints the settings), and `describe-account` (a Markdown catalog of workflows, custom fields, types and users). `check` and the two Claude installers remain.
 - Installation with `uvx`: the package is published on PyPI as `jobnimbus-mcp-server`, and the installers register `uvx jobnimbus-mcp-server serve`. The `--from-source DIR` flag keeps the old form for development.
 - A per-user config file at `~/.config/jobnimbus-mcp/.env` (`%APPDATA%\jobnimbus-mcp\.env` on Windows), found automatically, with a `JOBNIMBUS_ENV_FILE` override.
-- A Claude Code plugin and marketplace (`/plugin marketplace add OWNER/jobnimbus-mcp-server`) that start the server and add two skills: `jobnimbus-setup` (guided setup) and `jobnimbus-map-account` (an interview that saves a personal `jobnimbus-profile` skill).
+- A Claude Code plugin and marketplace (`/plugin marketplace add marcelobv0/jobnimbus-mcp-server`) that start the server and add two skills: `jobnimbus-setup` (guided setup) and `jobnimbus-map-account` (an interview that saves a personal `jobnimbus-profile` skill).
+- A Claude Desktop extension (`jobnimbus-mcp-server-<version>.mcpb`, attached to each release): double-click to install, then fill in a form. No terminal and no Python needed. The server reads `JOBNIMBUS_EXTENSION` to tell Claude to point to the extension's settings instead of a command, and creates the upload folder itself when uploads are allowed.
+- `tzdata` is a dependency, so the server starts on Windows, which has no time zone database.
 - Tool annotations mark tools that replace existing values as destructive, so clients can ask for confirmation.
 - Continuous integration on Linux, macOS and Windows, and a release workflow that tests, publishes to PyPI with trusted publishing and creates a GitHub release.
 

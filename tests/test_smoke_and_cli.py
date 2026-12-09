@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -402,7 +403,7 @@ class TestCli:
         assert cli.main(["install-claude-desktop", "--dry-run", "--config", str(target)]) == 0
         out = capsys.readouterr().out
         assert "Would add this entry to" in out
-        assert str(UVX) in out
+        assert json.dumps(str(UVX)) in out  # JSON doubles the backslashes of a Windows path.
         assert not target.exists()
 
     def test_install_claude_desktop_writes_the_config(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -511,6 +512,38 @@ class TestCli:
         monkeypatch.setattr(cli, "_run_describe_account", boom)
         assert cli.main(["describe-account"]) == 1
         assert "Error: exploded" in capsys.readouterr().err
+
+
+class TestExtensionUploadFolders:
+    @pytest.fixture(autouse=True)
+    def fake_server(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from jobnimbus_mcp import server
+
+        monkeypatch.setattr(server, "create_server", lambda _settings: TestRunServeUnwrapsErrors.FakeServer(None))
+
+    def configured(self, settings: Settings, folder: Path, **changes: Any) -> Settings:
+        return replace(settings, upload_dirs=(folder,), **changes)
+
+    def test_an_extension_that_allows_uploads_gets_its_folder(self, settings: Settings, tmp_path: Path) -> None:
+        folder = tmp_path / "docs" / "jobnimbus-uploads"
+        cli._run_serve(self.configured(settings, folder, extension=True, write_kinds=frozenset({"files"})))
+        assert folder.is_dir()
+
+    def test_an_extension_that_does_not_allow_uploads_makes_nothing(self, settings: Settings, tmp_path: Path) -> None:
+        folder = tmp_path / "jobnimbus-uploads"
+        cli._run_serve(self.configured(settings, folder, extension=True, write_kinds=frozenset({"notes"})))
+        assert not folder.exists()
+
+    def test_a_plain_install_makes_nothing(self, settings: Settings, tmp_path: Path) -> None:
+        folder = tmp_path / "jobnimbus-uploads"
+        cli._run_serve(self.configured(settings, folder, extension=False, write_kinds=frozenset({"files"})))
+        assert not folder.exists()
+
+    def test_a_folder_that_cannot_be_made_does_not_stop_the_server(self, settings: Settings, tmp_path: Path) -> None:
+        blocker = tmp_path / "file"
+        blocker.write_text("not a folder", encoding="utf-8")
+        changes = {"extension": True, "write_kinds": frozenset({"files"})}
+        assert cli._run_serve(self.configured(settings, blocker / "jobnimbus-uploads", **changes)) == 0
 
 
 class TestRunServeUnwrapsErrors:

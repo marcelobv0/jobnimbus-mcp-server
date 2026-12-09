@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -61,6 +62,7 @@ class TestLaunchCommand:
         folder.mkdir()
         (folder / "pyproject.toml").write_text("", encoding="utf-8")
         monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Windows expands `~` from this.
         command = launch_command(Path("~/checkout"), uv=UV)
         assert command[2] == str(folder)
 
@@ -199,7 +201,7 @@ class TestInstallClaudeDesktop:
         assert not config_path.parent.exists()
         out = capsys.readouterr().out
         assert out.startswith(f"Would add this entry to {config_path}, keeping everything else:\n")
-        assert str(UV) in out
+        assert json.dumps(str(UV)) in out  # JSON doubles the backslashes of a Windows path.
 
     def test_dry_run_prints_only_this_servers_entry_and_hides_the_others(
         self, project: Path, config_path: Path, capsys: pytest.CaptureFixture[str]
@@ -460,6 +462,7 @@ class TestFindUv:
         monkeypatch.setattr(install, "_UV_FALLBACKS", (tmp_path / "missing", fallback))
         assert find_uv() == fallback
 
+    @pytest.mark.skipif(os.name != "posix", reason="Windows has no executable permission bit")
     def test_a_non_executable_fallback_is_skipped(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         fallback = tmp_path / "uv"
         fallback.write_text("", encoding="utf-8")

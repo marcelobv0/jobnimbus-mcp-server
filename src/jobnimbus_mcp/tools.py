@@ -188,9 +188,18 @@ _OVERWRITE = {**_WRITE, "destructive_hint": True, "idempotent_hint": True}
 the values it replaces are gone (JobNimbus keeps only an activity-log line), so clients should confirm it."""
 
 
-def build_instructions(timezone_name: str) -> str:
-    """Server instructions sent to Claude when it connects."""
-    return f"""\
+EXTENSION_NOTE = """\
+- This server runs as a Claude Desktop extension, so the user has no command line for it. Where a message or tool
+  description says to run `uvx jobnimbus-mcp-server set-key` or `... configure ...`, don't suggest a command. Tell the
+  user to open the JobNimbus extension's settings in Claude Desktop (Settings > Extensions), change the matching
+  setting (API key, JobNimbus email, Allowed changes, Time zone, Upload folder or Download folder), and restart
+  Claude Desktop. A note type or task type is never a setting here: pass `activity_type` or `task_type` instead.
+"""
+
+
+def build_instructions(timezone_name: str, *, extension: bool = False) -> str:
+    """Server instructions sent to Claude when it connects. `extension` adds how to change settings without a CLI."""
+    text = f"""\
 JobNimbus is the user's system of record for customers, jobs, tasks, and notes. Use these tools to look things
 up there and, when the user asks and the server allows it, to make changes: add notes and tasks, update tasks and
 custom fields, change a job's status, and upload files.
@@ -226,6 +235,7 @@ custom fields, change a job's status, and upload files.
   the exact new status with the user first.
 - Writes skip the account's automations and notifications unless the user turned them on.
 """
+    return text + EXTENSION_NOTE if extension else text
 
 
 INSTRUCTIONS = build_instructions("America/New_York")

@@ -7,7 +7,7 @@
 #      (use "Add a new publisher" on the project page once the project exists).
 #   2. Fill in:
 #        PyPI project name : jobnimbus-mcp-server
-#        Owner             : your-github-name            (replace with the GitHub user or org)
+#        Owner             : marcelobv0
 #        Repository name   : jobnimbus-mcp-server
 #        Workflow name     : release.yml
 #        Environment name  : pypi
@@ -19,7 +19,8 @@
 #
 # Besides the package, every folder in skills/ is zipped into dist-skills/<name>.zip (the folder at the zip root,
 # which is what Claude Desktop's skill upload expects) and attached to the GitHub release. The zips are a separate
-# artifact from dist/, so they are never sent to PyPI.
+# artifact from dist/, so they are never sent to PyPI. The Claude Desktop extension (dist-mcpb/*.mcpb) is built the
+# same way and attached to the release too.
 
 name: Release
 
@@ -92,6 +93,16 @@ jobs:
           path: dist-skills/
           if-no-files-found: error
 
+      - name: Build the Claude Desktop extension
+        run: uv run python scripts/build_mcpb.py
+
+      - name: Upload extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcpb
+          path: dist-mcpb/
+          if-no-files-found: error
+
   publish:
     name: Publish to PyPI
     needs: build
@@ -130,8 +141,14 @@ jobs:
           name: skills
           path: dist-skills/
 
+      - name: Download extension
+        uses: actions/download-artifact@v4
+        with:
+          name: mcpb
+          path: dist-mcpb/
+
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* dist-skills/*.zip --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" dist/* dist-skills/*.zip dist-mcpb/*.mcpb --generate-notes --verify-tag

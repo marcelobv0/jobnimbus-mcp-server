@@ -60,7 +60,7 @@ Claude shows you the job and the exact text or values before it writes anything,
 1. Add the plugin:
 
    ```
-   /plugin marketplace add your-github-name/jobnimbus-mcp-server
+   /plugin marketplace add marcelobv0/jobnimbus-mcp-server
    /plugin install jobnimbus@jobnimbus-mcp-server
    ```
 
@@ -68,9 +68,28 @@ Claude shows you the job and the exact text or values before it writes anything,
 
 2. Run the setup skill. Ask Claude "set up JobNimbus", or run the `jobnimbus-setup` skill. It asks a few short questions, stores your API key safely, and checks that everything works.
 
-### Claude Desktop
+### Claude Desktop extension (no terminal)
 
-Claude Desktop cannot run commands, so you run these in a terminal (Terminal on macOS, PowerShell on Windows):
+This is the easiest way to use the server in Claude Desktop, and it needs no terminal.
+
+1. Download `jobnimbus-mcp-server-<version>.mcpb` from the [latest GitHub release](https://github.com/marcelobv0/jobnimbus-mcp-server/releases/latest).
+2. Double-click the file, or drag it onto the Claude Desktop window, and choose Install.
+3. Fill in the form:
+   - **JobNimbus API key.** Claude Desktop stores it in your computer's keychain.
+   - **Your JobNimbus email.** Notes and tasks Claude creates show you as the author.
+   - **Allowed changes.** Leave `none` to keep Claude read-only, or list the kinds you want: `notes`, `tasks`, `fields`, `status`, `files`, or `all`.
+   - **Time zone**, **Upload folder** and **Download folder.** The defaults work for most people.
+4. Turn the extension on. To change a setting later, open the extension's settings in Claude Desktop (Settings > Extensions) and quit and reopen Claude Desktop.
+
+Claude Desktop installs what the extension needs the first time it starts, which can take a minute. If it reports that it can't find `uv`, install uv (see [Requirements](#requirements)) and reopen Claude Desktop.
+
+The extension has no command line, so a few settings that `configure` offers are not in the form: the default workflow, the note and task types, the note suffix, and automations. Claude passes the note and task type with each request instead, and the account-mapping skill records which to use.
+
+To upload a file, put it in your upload folder and tell Claude its name. Claude can't read a file you attach to the chat.
+
+### Claude Desktop with a terminal
+
+Use this instead of the extension if you prefer commands. Claude Desktop cannot run commands, so you run these in a terminal (Terminal on macOS, PowerShell on Windows):
 
 ```
 uvx jobnimbus-mcp-server set-key
@@ -82,7 +101,7 @@ Then quit Claude Desktop completely and open it again.
 
 `set-key` asks for your API key in a hidden prompt. `--actor-email` is your JobNimbus login email. Notes and tasks Claude creates will show you as the author.
 
-To add the two skills, download the skill zips from the [latest GitHub release](https://github.com/your-github-name/jobnimbus-mcp-server/releases/latest). In Claude Desktop, open Settings > Capabilities > Skills, upload each zip, and switch it on. Then ask Claude "set up JobNimbus" to walk through the remaining choices (which writes to allow, time zone, folders).
+To add the two skills, download the skill zips from the [latest GitHub release](https://github.com/marcelobv0/jobnimbus-mcp-server/releases/latest). In Claude Desktop, open Settings > Capabilities > Skills, upload each zip, and switch it on. Then ask Claude "set up JobNimbus" to walk through the remaining choices (which writes to allow, time zone, folders).
 
 ### Any other MCP client
 
@@ -294,7 +313,7 @@ First run `uvx jobnimbus-mcp-server check`. It shows the same error you would ot
 ## Development
 
 ```bash
-git clone https://github.com/your-github-name/jobnimbus-mcp-server
+git clone https://github.com/marcelobv0/jobnimbus-mcp-server
 cd jobnimbus-mcp-server
 uv sync
 uv run pytest -q              # Tests mock JobNimbus and never touch the network.
@@ -334,15 +353,15 @@ Project layout, in `src/jobnimbus_mcp/`:
 | `describe.py` | The `describe-account` catalog |
 | `smoke.py`, `install.py` | The `check` command and the Claude installers |
 
-Other folders: `skills/` holds the two skills, `.claude-plugin/` the Claude Code plugin and marketplace files, and `.mcp.json` the plugin's server definition.
+Other folders: `mcpb/` holds the Claude Desktop extension's manifest, entry script and icon (`scripts/build_mcpb.py` builds the `.mcpb` file), `skills/` holds the two skills, `.claude-plugin/` the Claude Code plugin and marketplace files, and `.mcp.json` the plugin's server definition.
 
 ### Releasing
 
-1. Set the new version in `pyproject.toml`, `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
+1. Set the new version in `pyproject.toml`, `mcpb/manifest.json`, `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`.
 2. Update `CHANGELOG.md`.
 3. Commit, then tag `vX.Y.Z` (for example `v0.2.0`) and push the tag.
 
-The release workflow (`.github/workflows/release.yml`) checks that the tag matches the version in `pyproject.toml`, runs the tests, publishes to PyPI with trusted publishing, and creates a GitHub release with the skill zips.
+The release workflow (`.github/workflows/release.yml`) checks that the tag matches the version in `pyproject.toml`, runs the tests, publishes to PyPI with trusted publishing, and creates a GitHub release with the skill zips and the Claude Desktop extension.
 
 One-time setup:
 

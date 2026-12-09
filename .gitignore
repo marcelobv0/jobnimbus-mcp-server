@@ -1,4 +1,5 @@
 # Python
+dist-mcpb/
 __pycache__/
 *.py[oc]
 build/

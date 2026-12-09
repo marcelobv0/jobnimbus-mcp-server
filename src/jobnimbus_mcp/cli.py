@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import logging
 import sys
 from collections.abc import Sequence
@@ -142,9 +143,22 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _create_upload_folders(settings: Settings) -> None:
+    """An extension can't run `mkdir`, so make its upload folders when uploads are allowed.
+
+    A folder that can't be made is left for the upload tool to report, because it names the folder and the fix.
+    """
+    if not (settings.extension and settings.allows("files")):
+        return
+    for folder in settings.upload_dirs:
+        with contextlib.suppress(OSError):
+            folder.mkdir(parents=True, exist_ok=True)
+
+
 def _run_serve(settings: Settings) -> int:
     from .server import create_server
 
+    _create_upload_folders(settings)
     try:
         create_server(settings).run("stdio")
     except BaseExceptionGroup as group:

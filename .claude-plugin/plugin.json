@@ -5,8 +5,8 @@
   "author": {
     "name": "Marcelo Barua"
   },
-  "homepage": "https://github.com/your-github-name/jobnimbus-mcp-server",
-  "repository": "https://github.com/your-github-name/jobnimbus-mcp-server",
+  "homepage": "https://github.com/marcelobv0/jobnimbus-mcp-server",
+  "repository": "https://github.com/marcelobv0/jobnimbus-mcp-server",
   "license": "MIT",
   "keywords": ["jobnimbus", "crm", "mcp"]
 }

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -158,6 +159,7 @@ class TestEpochConversion:
     def test_from_epoch_milliseconds_heuristic(self) -> None:
         assert timeutil.from_epoch(payloads.TS_DEC_01 * 1000, NY) == timeutil.from_epoch(payloads.TS_DEC_01, NY)
 
+    @pytest.mark.skipif(sys.platform == "win32", reason="Windows can't convert a date past the year 3000")
     def test_from_epoch_threshold_value_is_seconds(self) -> None:
         # 100_000_000_000 seconds is year 5138, the documented boundary; it is not divided.
         moment = timeutil.from_epoch(100_000_000_000, UTC)

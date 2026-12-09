@@ -89,7 +89,7 @@ def create_server(
         "jobnimbus_mcp",
         title="JobNimbus",
         version=__version__,
-        instructions=build_instructions(settings.timezone.key),
+        instructions=build_instructions(settings.timezone.key, extension=settings.extension),
         lifespan=lifespan,
         log_level=settings.log_level,  # type: ignore[arg-type]
     )

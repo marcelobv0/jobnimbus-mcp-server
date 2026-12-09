@@ -48,3 +48,8 @@ jobs:
 
       - name: Tests (pytest)
         run: uv run pytest -q
+
+      # Builds the Claude Desktop extension, so a broken manifest fails here and not at release time.
+      - name: Build the Claude Desktop extension
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: uv run python scripts/build_mcpb.py
