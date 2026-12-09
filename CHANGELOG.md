@@ -5,7 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] - Unreleased
+## [0.2.1] - Unreleased
+
+### Added
+
+- A Claude Desktop extension (`jobnimbus-mcp-server-<version>.mcpb`, attached to each release): double-click to install, then fill in a form. No terminal and no Python needed. The server reads `JOBNIMBUS_EXTENSION` to tell Claude to point to the extension's settings instead of a command, and creates the upload folder itself when uploads are allowed.
+
+### Fixed
+
+- The project links on PyPI pointed to a placeholder GitHub account. They now point to the real repository.
+- The Windows tests assumed macOS and Linux paths. They now pass on Windows.
+
+## [0.2.0] - 2026-12-09
 
 First open-source release. Version 0.1.0 was built for one company. Version 0.2.0 works with any JobNimbus account.
 
@@ -24,7 +35,6 @@ First open-source release. Version 0.1.0 was built for one company. Version 0.2.
 - Installation with `uvx`: the package is published on PyPI as `jobnimbus-mcp-server`, and the installers register `uvx jobnimbus-mcp-server serve`. The `--from-source DIR` flag keeps the old form for development.
 - A per-user config file at `~/.config/jobnimbus-mcp/.env` (`%APPDATA%\jobnimbus-mcp\.env` on Windows), found automatically, with a `JOBNIMBUS_ENV_FILE` override.
 - A Claude Code plugin and marketplace (`/plugin marketplace add marcelobv0/jobnimbus-mcp-server`) that start the server and add two skills: `jobnimbus-setup` (guided setup) and `jobnimbus-map-account` (an interview that saves a personal `jobnimbus-profile` skill).
-- A Claude Desktop extension (`jobnimbus-mcp-server-<version>.mcpb`, attached to each release): double-click to install, then fill in a form. No terminal and no Python needed. The server reads `JOBNIMBUS_EXTENSION` to tell Claude to point to the extension's settings instead of a command, and creates the upload folder itself when uploads are allowed.
 - `tzdata` is a dependency, so the server starts on Windows, which has no time zone database.
 - Tool annotations mark tools that replace existing values as destructive, so clients can ask for confirmation.
 - Continuous integration on Linux, macOS and Windows, and a release workflow that tests, publishes to PyPI with trusted publishing and creates a GitHub release.

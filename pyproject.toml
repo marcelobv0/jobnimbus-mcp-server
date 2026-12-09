@@ -1,6 +1,6 @@
 [project]
 name = "jobnimbus-mcp-server"
-version = "0.2.0"
+version = "0.2.1"
 description = "Unofficial MCP server for JobNimbus: search jobs, contacts, tasks and files, read history, and (when enabled) add notes, update fields, change statuses and upload files."
 readme = "README.md"
 authors = [{ name = "Marcelo Barua" }]

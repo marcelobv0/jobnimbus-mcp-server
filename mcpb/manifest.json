@@ -3,7 +3,7 @@
   "manifest_version": "0.4",
   "name": "jobnimbus-mcp-server",
   "display_name": "JobNimbus (unofficial)",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Search JobNimbus jobs, contacts, tasks and files from Claude. When you allow it, add notes, update custom fields, change statuses and upload files.",
   "long_description": "Connects Claude to your own JobNimbus account.\n\n**Reading** is always on: jobs, contacts, tasks, notes, files (PDFs and photos are readable), field and status history, stuck jobs and counts by status.\n\n**Changing things is off until you turn it on** in *Allowed changes*. Claude shows you what it will write and waits for your yes. Changes skip JobNimbus automations and notifications, so a test note never texts or emails a customer.\n\n**Setup:** paste your JobNimbus API key (an admin creates it in JobNimbus under Settings > API) and your JobNimbus login email. The key is stored in your computer's keychain and never leaves your computer except in calls to JobNimbus.\n\n**Tip:** after installing, install the `jobnimbus-map-account` skill from the project's releases page and say \"map my JobNimbus account\". Claude then learns your stages and custom fields.\n\nUnofficial. This project is not affiliated with, endorsed by, or supported by JobNimbus.",
   "author": {
